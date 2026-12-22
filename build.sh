@@ -7,10 +7,10 @@ sha256sum -c tools.sha256
 mkdir -p build
 b=$(mktemp -d build/run.XXXXXXXX)
 mkdir "$b"/{classes,test,dex}
-javac --release 8 -encoding UTF-8 -classpath tools/android.jar:tools/xp.jar -d "$b/classes" src/local/dy/gridmute/*.java
+javac --release 8 -encoding UTF-8 -classpath tools/android.jar:tools/xp.jar -d "$b/classes" src/io/github/sempercrescit/gridmute/*.java
 javac --release 8 -cp "$b/classes" -d "$b/test" tests/Test.java
-java -cp "$b/classes:$b/test" local.dy.gridmute.Test < tests/boxes.dat
-java -cp tools/r8.jar com.android.tools.r8.D8 --min-api 26 --lib tools/android.jar --classpath tools/xp.jar --output "$b/dex" "$b"/classes/local/dy/gridmute/*.class
+java -cp "$b/classes:$b/test" io.github.sempercrescit.gridmute.Test < tests/boxes.dat
+java -cp tools/r8.jar com.android.tools.r8.D8 --min-api 26 --lib tools/android.jar --classpath tools/xp.jar --output "$b/dex" "$b"/classes/io/github/sempercrescit/gridmute/*.class
 aapt package -f -M AndroidManifest.xml -S res -A assets -I tools/android.jar -F "$b/raw.apk"
 python3 - "$b" <<'PY'
 import sys, zipfile

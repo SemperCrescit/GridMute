@@ -1,4 +1,4 @@
-package local.dy.gridmute;
+package io.github.sempercrescit.gridmute;
 
 final class Grid {
     static boolean section(int top,int h,int y,int height){

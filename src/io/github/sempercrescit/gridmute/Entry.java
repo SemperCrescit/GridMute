@@ -1,4 +1,4 @@
-package local.dy.gridmute;
+package io.github.sempercrescit.gridmute;
 
 import android.app.Activity;
 import android.app.Instrumentation;

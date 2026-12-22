@@ -53,8 +53,8 @@ GridMute 是一个用于抖音 Android 客户端的 Xposed 模块。它在搜索
 ```bash
 mkdir -p build/test
 javac --release 8 -d build/test \
-  src/local/dy/gridmute/Grid.java tests/Test.java
-java -cp build/test local.dy.gridmute.Test < tests/boxes.dat
+  src/io/github/sempercrescit/gridmute/Grid.java tests/Test.java
+java -cp build/test io.github.sempercrescit.gridmute.Test < tests/boxes.dat
 ```
 
 预期输出：
@@ -95,8 +95,8 @@ bash build.sh --unsigned
 
 ### 源码导航
 
-- [Entry.java](src/local/dy/gridmute/Entry.java)：进程过滤、页面监听、视图隐藏与恢复、触摸拦截。
-- [Grid.java](src/local/dy/gridmute/Grid.java)：网格、父容器与标题栏的几何判断。
+- [Entry.java](src/io/github/sempercrescit/gridmute/Entry.java)：进程过滤、页面监听、视图隐藏与恢复、触摸拦截。
+- [Grid.java](src/io/github/sempercrescit/gridmute/Grid.java)：网格、父容器与标题栏的几何判断。
 - [Test.java](tests/Test.java) 与 [boxes.dat](tests/boxes.dat)：布局回归测试及样本。
 - [AndroidManifest.xml](AndroidManifest.xml)、[xposed_init](assets/xposed_init) 与 [scope.xml](res/values/scope.xml)：模块声明、入口和默认作用域。
 - [build.sh](build.sh)：构建、测试与签名验证。

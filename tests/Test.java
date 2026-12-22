@@ -1,4 +1,4 @@
-package local.dy.gridmute;
+package io.github.sempercrescit.gridmute;
 import java.util.Scanner;
 public class Test {
     public static void main(String[] args) {
