@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.dy.gridmute" android:versionCode="2" android:versionName="1.1">
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+ <application android:label="抖音推荐格屏蔽" android:allowBackup="false">
+  <meta-data android:name="xposedmodule" android:value="true"/>
+  <meta-data android:name="xposeddescription" android:value="隐藏搜索推荐、猜你想搜标题及换一换按钮，保留历史和热榜"/>
+  <meta-data android:name="xposedminversion" android:value="82"/>
+  <meta-data android:name="xposedscope" android:resource="@array/scope"/>
+ </application>
+</manifest>

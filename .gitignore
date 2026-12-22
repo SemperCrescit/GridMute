@@ -1,0 +1,8 @@
+/private/
+/tools/
+/build/
+/releases/
+*.apk
+*.idsig
+*.p12
+keypass
