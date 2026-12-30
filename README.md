@@ -1,52 +1,12 @@
-# GridMute · 抖音推荐格屏蔽
+# GridMute 1.7 · 搜索页仅保留历史
 
-GridMute 是一个用于抖音 Android 客户端的 Xposed 模块。它在搜索页识别并隐藏两列四行的推荐词，目标是保留搜索历史和热榜，让你打开搜索页时可以直接输入想找的内容。
+在 LSPosed 中启用模块，作用域选择抖音主应用，强制停止抖音后重新打开。可覆盖安装同一签名的本地版。
 
-## 为什么要屏蔽推荐格
+搜索中间页显示期间，在本地内存中绘制删除按钮所在的两条窄带，用叉号几何形状识别历史行。遮罩从最后一行下方延伸到中间页底部，拦截从中按下的触摸。没有检测到叉号或绘制失败时，遮住整个中间页，可能连历史一起遮住。输入框位于中间页外。无须手动框选，旧版框选设置不再生效。
 
-为减少搜索页中猜测性推荐内容对用户搜索意图的干扰，GridMute 将相关推荐区域隐藏，仅保留搜索历史与热榜。
+不识别文本、不保存图片、不上传数据。遮罩不删除历史、不中断网络请求、不修改无障碍节点。日志 historyEnd 表示保留的中间页高度，sample 表示绘制异常。图标变化、不同主题或页面结构可能影响效果。
 
-**v1.1** 新增对「猜你想搜」标题、「换一换」和菜单所在区域的识别。布局测试已通过，标题栏在不同设备、抖音版本上的实际表现仍待验证。
-
-## 效果预览
-
-<img src="docs/screenshot.jpg" width="280" alt="搜索页效果：推荐格已隐藏，保留搜索历史与热榜">
-
-搜索历史与热榜保留，两列四行的推荐词区域被隐藏并留白。
-
-> **隐藏不等于折叠。** 推荐区域会留白，下面的内容不会自动上移。从空白区域按下时，点击和整段滑动都会被拦截。需要滚动页面时，请从可见内容处起滑。
-
-## 安装与启用
-
-需要 Android 8.0（API 26）或更高版本，以及支持 Xposed API 82 或更高版本的框架，例如 LSPosed。仅适配抖音主应用 `com.ss.android.ugc.aweme`，不适用于抖音极速版或 TikTok。
-
-1. 从本仓库的 **Releases** 下载并安装已签名的 `GridMute-1.1.apk`。不要安装文件名含 `unsigned` 的构建产物。
-2. 在 LSPosed 的「模块」中启用「抖音推荐格屏蔽」，作用域只勾选 **抖音**。
-3. 强制停止抖音后重新打开，进入搜索页，在尚未输入关键词时查看推荐区域。
-
-模块没有桌面图标或设置页。要恢复原界面，在框架中停用模块，再强制停止并重新打开抖音。
-
-## 工作原理与隐私
-
-模块只在抖音主进程运行。进入 `SearchResultActivity` 后，模块会在布局变化后的绘制阶段检查 `SearchIntermediateView` 内的 Lynx 视图。
-
-- **识别网格**：根据子视图的大小和位置判断八个格子是否齐全，不读取搜索词、历史记录或推荐词文本。
-- **定位标题栏**：以网格为基准检查父容器及相邻视图的边界，尝试同时隐藏标题和操作按钮。
-- **恢复视图**：将命中区域设为透明，并从无障碍导航中隐藏；布局变化后，对不再命中的视图恢复原有透明度和无障碍设置。
-
-模块只改变本地显示和触摸行为，不会阻止抖音请求推荐数据，也不会删除搜索历史。识别依赖页面结构；如果抖音调整网格行列数、视图层级或尺寸，模块可能失效或误隐藏相邻内容。
-
-## 排查与反馈
-
-在 LSPosed 日志中搜索 `GridMute`：
-
-| 日志 | 含义与下一步 |
-| --- | --- |
-| 没有相关日志 | 确认模块已启用、作用域正确，并在重启抖音后进入搜索页。 |
-| `[GridMute] search attached` | 模块已监听页面。若没有后续匹配日志，请确认页面上是否有两列四行的推荐词。 |
-| `[GridMute 1.1] matched section` | 当前页面至少成功识别过一次网格，不代表标题栏也一定匹配。 |
-
-如果只有标题残留，或历史、热榜也被隐藏，请在 Issue 中提供 **抖音版本、Android 版本、框架版本、复现步骤**，并说明是否有搜索历史、清空输入框后能否复现。截图请遮挡账号、搜索词和历史记录；日志只需相关几行，不要上传完整视图转储。
+Entry.java 监听搜索页面，Band.java 绘制并维护遮罩，History.java 识别历史行。Grid.java 仅保留用于旧版样本回归。
 
 ## 开发与测试
 
@@ -57,7 +17,8 @@ GridMute 是一个用于抖音 Android 客户端的 Xposed 模块。它在搜索
 ```bash
 mkdir -p build/test
 javac --release 8 -d build/test \
-  src/io/github/sempercrescit/gridmute/Grid.java tests/Test.java
+  src/io/github/sempercrescit/gridmute/Grid.java \
+  src/io/github/sempercrescit/gridmute/History.java tests/Test.java
 java -cp build/test io.github.sempercrescit.gridmute.Test < tests/boxes.dat
 ```
 
@@ -67,7 +28,7 @@ java -cp build/test io.github.sempercrescit.gridmute.Test < tests/boxes.dat
 layout groups checked=465, hits=1
 ```
 
-测试使用 465 组匿名矩形数据，要求仅样本 `683` 命中，且移除一个格子后不再命中。父容器和标题栏使用模拟边界测试，不能替代真机测试。实机回归时建议分别检查有无搜索历史、输入联想、清空输入、切换榜单和返回搜索页的表现。
+测试覆盖无历史和一至三行历史的模拟删除图标。旧版网格测试使用 465 组匿名矩形数据，要求仅样本 `683` 命中，且移除一个格子后不再命中。父容器和标题栏使用模拟边界测试，不能替代真机测试。实机回归时建议分别检查有无搜索历史、输入联想、清空输入、逐条删除历史和返回搜索页的表现。
 
 ### 构建 APK
 
@@ -93,14 +54,6 @@ sha256sum -c tools.sha256
 bash build.sh --unsigned
 ```
 
-脚本会校验依赖、编译源码、执行布局测试、打包并对齐 APK。v1.1 的输出为 `build/GridMute-1.1-unsigned.apk`，**需签名后才能安装**。
+脚本会校验依赖、编译源码、执行布局测试、打包并对齐 APK。v1.7 的输出为 `build/GridMute-1.7-unsigned.apk`，**需签名后才能安装**。
 
 不带参数的 `bash build.sh` 用于原作者发布，会检查原签名证书指纹。自行构建时请对未签名产物单独签名；不同签名的 APK 不能直接覆盖安装。请勿提交签名密钥或密码。
-
-### 源码导航
-
-- [Entry.java](src/io/github/sempercrescit/gridmute/Entry.java)：进程过滤、页面监听、视图隐藏与恢复、触摸拦截。
-- [Grid.java](src/io/github/sempercrescit/gridmute/Grid.java)：网格、父容器与标题栏的几何判断。
-- [Test.java](tests/Test.java) 与 [boxes.dat](tests/boxes.dat)：布局回归测试及样本。
-- [AndroidManifest.xml](AndroidManifest.xml)、[xposed_init](assets/xposed_init) 与 [scope.xml](res/values/scope.xml)：模块声明、入口和默认作用域。
-- [build.sh](build.sh)：构建、测试与签名验证。
